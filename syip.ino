@@ -14,15 +14,13 @@
 #define _EXAMPLE_CHIP_CLASS(name, ...) ESP_IOExpander_##name(__VA_ARGS__)
 #define EXAMPLE_CHIP_CLASS(name, ...) _EXAMPLE_CHIP_CLASS(name, ##__VA_ARGS__)
 
-int bri = 120; // brightness
 XPowersPMU power;
 ESP_IOExpander *expander = NULL;
 
 bool pmu_flag = 1;
 bool adc_switch = false;
 
-int brightness[5] = {80, 120, 160, 200, 255};
-int bright = 2;
+int current_brightness = 120;
 
 HWCDC USBSerial;
 #define EXAMPLE_LVGL_TICK_PERIOD_MS 2
@@ -110,7 +108,7 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {
     // 2. Bangunkan layar jika sedang dalam keadaan sleep
     if (is_sleeping) {
       is_sleeping = false;
-      gfx->setBrightness(brightness[bright]); // Nyalakan kecerahan layar
+      gfx->setBrightness(current_brightness); // Nyalakan kecerahan layar
       USBSerial.println("Sentuhan / Swipe terdeteksi -> Layar Bangun!");
     }
 
@@ -133,14 +131,14 @@ extern "C" void change_brightness(lv_event_t * e) {
     lv_obj_t * slider = lv_event_get_target(e);
     
     // 2. Baca nilai slider saat ini (rentang 10 - 255)
-    int slider_val = (int)lv_slider_get_value(slider);
+    current_brightness = (int)lv_slider_get_value(slider);
     
     // 3. Terapkan nilai kecerahan langsung ke layar
-    gfx->setBrightness(slider_val);
+    gfx->setBrightness(current_brightness);
     
     // Debug info ke serial monitor
     USBSerial.print("Brightness diubah ke: ");
-    USBSerial.println(slider_val);
+    USBSerial.println(current_brightness);
 }
 
 void setup() {
@@ -201,7 +199,7 @@ void setup() {
   USBSerial.println("FT3168 initialization successfully");
 
   gfx->begin();
-  gfx->setBrightness(brightness[bright]);
+  gfx->setBrightness(current_brightness);
   lv_init();
 
   FT3168->IIC_Write_Device_State(FT3168->Arduino_IIC_Touch::Device::TOUCH_POWER_MODE,
