@@ -1,0 +1,15 @@
+autosave/
+backup/
+cache/
+build/
+*.elf
+*.bin
+*.hex
+*.map
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

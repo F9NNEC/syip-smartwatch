@@ -1,0 +1,16 @@
+{
+  "codename": "Hour",
+  "ttf_path": "/assets/G7_Segment_7a.ttf",
+  "bin_path": "/assets\\ui_font_Hour.bin",
+  "c_path": "/assets\\ui_font_Hour.c",
+  "cfg_path": "/assets\\ui_font_Hour.fcfg",
+  "size": 250,
+  "bpp": 1,
+  "letters": 0,
+  "ranges": [
+    "0x20-0x7f"
+  ],
+  "symbols": "",
+  "customparams": "--no-compress --no-prefilter",
+  "uploaded": false
+}
