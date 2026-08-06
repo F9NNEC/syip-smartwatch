@@ -1,7 +1,7 @@
 #include <lvgl.h>
 #include <Wire.h>
 #include <Arduino.h>
-#include "pin_config.h"
+#include "pin_config.h" 
 #include "XPowersLib.h"
 #include "lv_conf.h"
 #include "Arduino_GFX_Library.h"
@@ -33,11 +33,11 @@ static lv_color_t buf[LCD_WIDTH * LCD_HEIGHT / 10];
 SensorPCF85063 rtc;
 uint32_t lastMillis;
 
-// --- VARIABEL TAMBAHAN UNTUK FITUR SLEEP ---
-uint32_t last_activity_time = 0; // Menyimpan timestamp interaksi layar terakhir
-bool is_sleeping = false;        // Status apakah layar sedang mati/sleep
+// --- VARIABEL UNTUK FITUR SLEEP TIMEOUT ---
+uint32_t last_activity_time = 0; // Timestamp interaksi layar terakhir
+bool is_sleeping = false;        // Status sleep layar
 
-// Array string untuk mengonversi angka hari (0-6) menjadi teks nama hari singkat
+// Array nama hari singkat (0 = SUN, 1 = MON, dst.)
 const char *days_of_week[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 
 Arduino_DataBus *bus = new Arduino_ESP32QSPI(
@@ -53,10 +53,6 @@ void Arduino_IIC_Touch_Interrupt(void);
 std::unique_ptr<Arduino_IIC> FT3168(new Arduino_FT3x68(IIC_Bus, FT3168_DEVICE_ADDRESS,
                                                          DRIVEBUS_DEFAULT_VALUE, TP_INT, Arduino_IIC_Touch_Interrupt));
 
-extern "C" void brightMax(lv_event_t * e) {
-  gfx->setBrightness(255);
-  USBSerial.println("Event brightMax dipanggil!");
-}
 
 void adcOn() {
   power.enableTemperatureMeasure();
@@ -108,14 +104,14 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {
     data->point.x = touchX;
     data->point.y = touchY;
 
-    // 1. SETIAP ADA SENTUHAN: Reset timer hitung mundur sleep
+    // 1. Reset timer timeout sleep setiap ada sentuhan/gestur swipe
     last_activity_time = millis();
 
-    // 2. JIKA LAYAR SEDANG SLEEP: Bangunkan layar kembali
+    // 2. Bangunkan layar jika sedang dalam keadaan sleep
     if (is_sleeping) {
       is_sleeping = false;
-      gfx->setBrightness(brightness[bright]); // Nyalakan layar kembali
-      USBSerial.println("Sentuhan terdeteksi -> Layar Bangun!");
+      gfx->setBrightness(brightness[bright]); // Nyalakan kecerahan layar
+      USBSerial.println("Sentuhan / Swipe terdeteksi -> Layar Bangun!");
     }
 
     USBSerial.print("Data x ");
@@ -131,6 +127,22 @@ void setFlag(void) {
   pmu_flag = true;
 }
 
+// Fungsi callback dari event Slider SquareLine Studio
+extern "C" void change_brightness(lv_event_t * e) {
+    // 1. Ambil objek slider yang sedang digeser
+    lv_obj_t * slider = lv_event_get_target(e);
+    
+    // 2. Baca nilai slider saat ini (rentang 10 - 255)
+    int slider_val = (int)lv_slider_get_value(slider);
+    
+    // 3. Terapkan nilai kecerahan langsung ke layar
+    gfx->setBrightness(slider_val);
+    
+    // Debug info ke serial monitor
+    USBSerial.print("Brightness diubah ke: ");
+    USBSerial.println(slider_val);
+}
+
 void setup() {
   USBSerial.begin(115200);
   pinMode(PA, OUTPUT);
@@ -139,16 +151,16 @@ void setup() {
   Wire.begin(IIC_SDA, IIC_SCL);
 
   if (!rtc.begin(Wire, IIC_SDA, IIC_SCL)) {
-    USBSerial.println("Failed to find PCF8563 - check your wiring!");
+    USBSerial.println("Failed to find PCF85063 - check your wiring!");
     while (1) {
       delay(1000);
     }
   }
 
   // ------------------------------------------------------------------
-  // ATUR WAKTU RTC DI SINI (Format: Tahun, Bulan, Tanggal, Jam, Menit, Detik)
+  // SETTING WAKTU RTC (Upload sekali, lalu beri komentar // untuk upload berikutnya)
   // ------------------------------------------------------------------
-  rtc.setDateTime(2026, 8, 6, 20, 30, 0); // Contoh: 6 Agustus 2026, jam 20:30:00
+  // rtc.setDateTime(2026, 8, 6, 20, 30, 0);
 
   expander = new EXAMPLE_CHIP_CLASS(TCA95xx_8bit, (i2c_port_t)0, ESP_IO_EXPANDER_I2C_TCA9554_ADDRESS_000, IIC_SCL, IIC_SDA);
 
@@ -220,14 +232,15 @@ void setup() {
   esp_timer_create(&lvgl_tick_timer_args, &lvgl_tick_timer);
   esp_timer_start_periodic(lvgl_tick_timer, EXAMPLE_LVGL_TICK_PERIOD_MS * 1000);
 
+  // Inisialisasi UI dari SquareLine Studio (Memuat Screen1, Screen2, & Event Callback Swipe)
   ui_init();
 
-  // Catat waktu awal saat booting untuk kalkulasi timeout
+  // Catat waktu awal booting untuk timer sleep
   last_activity_time = millis();
 }
 
 void loop() {
-  lv_timer_handler();
+  lv_timer_handler(); // Memproses grafik, gesture swipe, dan perpindahan screen
   delay(5);
 
   uint32_t status = power.getIrqStatus();
@@ -238,34 +251,33 @@ void loop() {
   power.clearIrqStatus();
 
   // -------------------------------------------------------------------
-  // LOGIC DETEKSI SLEEP (TIMEOUT 6 DETIK = 6000 MILIDETIK)
+  // DETEKSI SLEEP SCREEN TIMEOUT (15000 MS = 15 DETIK)
   // -------------------------------------------------------------------
   if (!is_sleeping && (millis() - last_activity_time > 15000)) {
     is_sleeping = true;
-    gfx->setBrightness(0); // Matikan kecerahan layar (Screen Sleep)
-    USBSerial.println("Tidak ada sentuhan selama 6 detik -> Layar Sleep!");
+    gfx->setBrightness(0); // Padamkan layar
+    USBSerial.println("Tidak ada interaksi selama 15 detik -> Layar Sleep!");
   }
 
-  // Memperbarui UI setiap 1 detik
+  // -------------------------------------------------------------------
+  // UPDATE DISPLAY JAM & TANGGAL (BERJALAN SETIAP 1 DETIK)
+  // -------------------------------------------------------------------
   if (millis() - lastMillis > 1000) {
     lastMillis = millis();
     RTC_DateTime datetime = rtc.getDateTime();
 
-    // 1. BUAT BUFFER TEKS UNTUK JAM, MENIT, DETIK
     char buf_h[4], buf_m[4], buf_s[4];
     snprintf(buf_h, sizeof(buf_h), "%02d", datetime.getHour());
     snprintf(buf_m, sizeof(buf_m), "%02d", datetime.getMinute());
     snprintf(buf_s, sizeof(buf_s), "%02d", datetime.getSecond());
 
-    // 2. BUAT BUFFER TEKS UNTUK BULAN & TANGGAL (Format: MM-DD)
     char buf_date[8];
     snprintf(buf_date, sizeof(buf_date), "%02d-%02d", datetime.getMonth(), datetime.getDay());
 
-    // 3. AMBIL HARI DARI ARRAY (0 = SUN, 1 = MON, DST)
     uint8_t day_index = datetime.getWeek();
-    if (day_index > 6) day_index = 0; // Proteksi agar tidak out-of-bounds index
+    if (day_index > 6) day_index = 0;
 
-    // 4. UPDATE SELURUH LABEL DI UI SQUARELINE
+    // Perbarui label waktu pada Screen1
     lv_label_set_text(ui_hourLBL, buf_h);
     lv_label_set_text(ui_minuteLBL, buf_m);
     lv_label_set_text(ui_secLBL, buf_s);

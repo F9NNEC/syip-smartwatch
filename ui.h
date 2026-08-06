@@ -28,6 +28,7 @@ extern "C" {
 ///////////////////// SCREENS ////////////////////
 
 #include "ui_Screen1.h"
+#include "ui_Screen2.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -37,7 +38,7 @@ extern "C" {
 extern lv_obj_t * ui____initial_actions0;
 
 // IMAGES AND IMAGE SETS
-LV_IMG_DECLARE(ui_img_602517921);    // assets/Amitjakhu-Drip-Flashlight.32.png
+LV_IMG_DECLARE(ui_img_brightness_png);    // assets/brightness.png
 
 // FONTS
 LV_FONT_DECLARE(ui_font_date);
@@ -46,6 +47,7 @@ LV_FONT_DECLARE(ui_font_Hour);
 LV_FONT_DECLARE(ui_font_minute);
 LV_FONT_DECLARE(ui_font_minute2);
 LV_FONT_DECLARE(ui_font_secs);
+LV_FONT_DECLARE(ui_font_setting);
 
 // UI INIT
 void ui_init(void);
