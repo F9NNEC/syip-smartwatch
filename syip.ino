@@ -51,7 +51,6 @@ void Arduino_IIC_Touch_Interrupt(void);
 std::unique_ptr<Arduino_IIC> FT3168(new Arduino_FT3x68(IIC_Bus, FT3168_DEVICE_ADDRESS,
                                                          DRIVEBUS_DEFAULT_VALUE, TP_INT, Arduino_IIC_Touch_Interrupt));
 
-
 void adcOn() {
   power.enableTemperatureMeasure();
   power.enableBattDetection();
@@ -125,20 +124,79 @@ void setFlag(void) {
   pmu_flag = true;
 }
 
-// Fungsi callback dari event Slider SquareLine Studio
+// ===================================================================
+// FUNGSI UTILITAS: SINKRONISASI POSISI ROLLER DENGAN PROTEKSI AMAN
+// ===================================================================
+extern "C" void sync_rollers_with_rtc(lv_event_t * e) {
+    RTC_DateTime now = rtc.getDateTime();
+
+    // 1. Hitung indeks berdasarkan data RTC
+    int day_idx   = now.getDay() - 1;           // Tgl 1 = Indeks 0
+    int month_idx = now.getMonth() - 1;         // Bln 1 = Indeks 0
+    int year_idx  = now.getYear() - 2024;       // Thn 2024 = Indeks 0
+    int hour_idx  = now.getHour();              // Jam 00 = Indeks 0
+    int min_idx   = now.getMinute();            // Menit 00 = Indeks 0
+    int sec_idx   = now.getSecond();            // Detik 00 = Indeks 0
+
+    // 2. Safety Check (Cegah nilai negatif / diluar batas agar Roller tidak glitch)
+    if (day_idx < 0 || day_idx > 30)    day_idx = 0;
+    if (month_idx < 0 || month_idx > 11)  month_idx = 0;
+    if (year_idx < 0 || year_idx > 10)   year_idx = 0; // Maksimal rentang 10 tahun (2024 - 2034)
+    if (hour_idx < 0 || hour_idx > 23)   hour_idx = 0;
+    if (min_idx < 0 || min_idx > 59)    min_idx = 0;
+    if (sec_idx < 0 || sec_idx > 59)    sec_idx = 0;
+
+    // 3. Set posisi Roller secara aman
+    lv_roller_set_selected(ui_RollerDay,   day_idx,   LV_ANIM_OFF);
+    lv_roller_set_selected(ui_RollerMonth, month_idx, LV_ANIM_OFF);
+    lv_roller_set_selected(ui_RollerYear,  year_idx,  LV_ANIM_OFF);
+
+    lv_roller_set_selected(ui_RollerHour,  hour_idx,  LV_ANIM_OFF);
+    lv_roller_set_selected(ui_RollerMin,   min_idx,   LV_ANIM_OFF);
+    lv_roller_set_selected(ui_RollerSec,   sec_idx,   LV_ANIM_OFF);
+
+    USBSerial.println("Posisi Roller berhasil disesuaikan dengan aman!");
+}
+
+// ===================================================================
+// CALLBACK EVENT: PENGATURAN KECERAHAN (SLIDER)
+// ===================================================================
 extern "C" void change_brightness(lv_event_t * e) {
-    // 1. Ambil objek slider yang sedang digeser
     lv_obj_t * slider = lv_event_get_target(e);
-    
-    // 2. Baca nilai slider saat ini (rentang 10 - 255)
     current_brightness = (int)lv_slider_get_value(slider);
-    
-    // 3. Terapkan nilai kecerahan langsung ke layar
     gfx->setBrightness(current_brightness);
     
-    // Debug info ke serial monitor
     USBSerial.print("Brightness diubah ke: ");
     USBSerial.println(current_brightness);
+}
+
+// ===================================================================
+// CALLBACK EVENT: DIPANGGIL SAAT MEMBUKA/MEMASUKI SCREEN SETTINGS
+// ===================================================================
+extern "C" void open_set_datetime_screen(lv_event_t * e) {
+    sync_rollers_with_rtc(e);
+}
+
+// ===================================================================
+// CALLBACK EVENT: MENYIMPAN WAKTU & TANGGAL DARI ROLLER KE RTC
+// ===================================================================
+extern "C" void save_datetime_event(lv_event_t * e) {
+    // 1. Baca nilai Tanggal dari Roller (Indeks + Offset)
+    int selected_day   = 1 + lv_roller_get_selected(ui_RollerDay);     // Indeks 0 = Tanggal 1
+    int selected_month = 1 + lv_roller_get_selected(ui_RollerMonth);   // Indeks 0 = Bulan 1
+    int selected_year  = 2024 + lv_roller_get_selected(ui_RollerYear); // Indeks 0 = Tahun 2024
+
+    // 2. Baca nilai Waktu dari Roller
+    int selected_hour   = lv_roller_get_selected(ui_RollerHour);   // Indeks 0 = Jam 00
+    int selected_minute = lv_roller_get_selected(ui_RollerMin);    // Indeks 0 = Menit 00
+    int selected_second = lv_roller_get_selected(ui_RollerSec);    // Indeks 0 = Detik 00
+
+    // 3. Simpan settingan baru ke RTC PCF85063
+    rtc.setDateTime(selected_year, selected_month, selected_day, selected_hour, selected_minute, selected_second);
+
+    USBSerial.printf("RTC BERHASIL DIPERBARUI: %04d-%02d-%02d %02d:%02d:%02d\n", 
+                     selected_year, selected_month, selected_day, 
+                     selected_hour, selected_minute, selected_second);
 }
 
 void setup() {
@@ -154,11 +212,6 @@ void setup() {
       delay(1000);
     }
   }
-
-  // ------------------------------------------------------------------
-  // SETTING WAKTU RTC (Upload sekali, lalu beri komentar // untuk upload berikutnya)
-  // ------------------------------------------------------------------
-  // rtc.setDateTime(2026, 8, 6, 20, 30, 0);
 
   expander = new EXAMPLE_CHIP_CLASS(TCA95xx_8bit, (i2c_port_t)0, ESP_IO_EXPANDER_I2C_TCA9554_ADDRESS_000, IIC_SCL, IIC_SDA);
 
@@ -230,7 +283,7 @@ void setup() {
   esp_timer_create(&lvgl_tick_timer_args, &lvgl_tick_timer);
   esp_timer_start_periodic(lvgl_tick_timer, EXAMPLE_LVGL_TICK_PERIOD_MS * 1000);
 
-  // Inisialisasi UI dari SquareLine Studio (Memuat Screen1, Screen2, & Event Callback Swipe)
+  // Inisialisasi UI dari SquareLine Studio
   ui_init();
 
   // Catat waktu awal booting untuk timer sleep
@@ -270,7 +323,7 @@ void loop() {
     snprintf(buf_s, sizeof(buf_s), "%02d", datetime.getSecond());
 
     char buf_date[8];
-    snprintf(buf_date, sizeof(buf_date), "%02d-%02d", datetime.getMonth(), datetime.getDay());
+    snprintf(buf_date, sizeof(buf_date), "%02d-%02d", datetime.getDay(), datetime.getMonth());
 
     uint8_t day_index = datetime.getWeek();
     if (day_index > 6) day_index = 0;

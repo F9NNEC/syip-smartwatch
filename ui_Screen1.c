@@ -48,7 +48,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_hourLBL, -70);
     lv_obj_set_align(ui_hourLBL, LV_ALIGN_CENTER);
     lv_label_set_text(ui_hourLBL, "22");
-    lv_obj_set_style_text_color(ui_hourLBL, lv_color_hex(0x2BEE34), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_hourLBL, lv_color_hex(0xB6FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_hourLBL, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_hourLBL, &ui_font_minute2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -59,7 +59,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_minuteLBL, 70);
     lv_obj_set_align(ui_minuteLBL, LV_ALIGN_CENTER);
     lv_label_set_text(ui_minuteLBL, "45");
-    lv_obj_set_style_text_color(ui_minuteLBL, lv_color_hex(0x2BEE34), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_minuteLBL, lv_color_hex(0xB6FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_minuteLBL, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_minuteLBL, &ui_font_minute2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -70,7 +70,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_secLBL, -29);
     lv_obj_set_align(ui_secLBL, LV_ALIGN_CENTER);
     lv_label_set_text(ui_secLBL, "22");
-    lv_obj_set_style_text_color(ui_secLBL, lv_color_hex(0x2BEE34), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_secLBL, lv_color_hex(0xB6FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_secLBL, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_secLBL, &ui_font_secs, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -81,7 +81,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_dateLBL, 7);
     lv_obj_set_align(ui_dateLBL, LV_ALIGN_CENTER);
     lv_label_set_text(ui_dateLBL, "8-06");
-    lv_obj_set_style_text_color(ui_dateLBL, lv_color_hex(0x2BEE34), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_dateLBL, lv_color_hex(0xB6FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_dateLBL, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_dateLBL, &ui_font_date, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -92,7 +92,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_y(ui_dayLBL, 37);
     lv_obj_set_align(ui_dayLBL, LV_ALIGN_CENTER);
     lv_label_set_text(ui_dayLBL, "SUN");
-    lv_obj_set_style_text_color(ui_dayLBL, lv_color_hex(0x2BEE34), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_dayLBL, lv_color_hex(0xB6FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_dayLBL, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_dayLBL, &ui_font_date, LV_PART_MAIN | LV_STATE_DEFAULT);
 

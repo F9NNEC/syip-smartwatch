@@ -11,6 +11,8 @@ extern "C" {
 #endif
 
 void change_brightness(lv_event_t * e);
+void sync_rollers_with_rtc(lv_event_t * e);
+void save_datetime_event(lv_event_t * e);
 
 #ifdef __cplusplus
 } /*extern "C"*/

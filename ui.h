@@ -29,6 +29,7 @@ extern "C" {
 
 #include "ui_Screen1.h"
 #include "ui_Screen2.h"
+#include "ui_ScreenSetTImeDate.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -39,6 +40,7 @@ extern lv_obj_t * ui____initial_actions0;
 
 // IMAGES AND IMAGE SETS
 LV_IMG_DECLARE(ui_img_brightness_png);    // assets/brightness.png
+LV_IMG_DECLARE(ui_img_settings_png);    // assets/settings.png
 
 // FONTS
 LV_FONT_DECLARE(ui_font_date);
@@ -48,6 +50,9 @@ LV_FONT_DECLARE(ui_font_minute);
 LV_FONT_DECLARE(ui_font_minute2);
 LV_FONT_DECLARE(ui_font_secs);
 LV_FONT_DECLARE(ui_font_setting);
+LV_FONT_DECLARE(ui_font_settingopt);
+LV_FONT_DECLARE(ui_font_save);
+LV_FONT_DECLARE(ui_font_separator);
 
 // UI INIT
 void ui_init(void);

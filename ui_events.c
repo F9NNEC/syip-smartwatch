@@ -5,7 +5,3 @@
 
 #include "ui.h"
 
-// void change_brightness(lv_event_t * e)
-// {
-// 	// Your code here
-// }

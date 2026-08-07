@@ -19,6 +19,14 @@ extern lv_obj_t * ui_dayLBL1;
 extern void ui_event_Slider1(lv_event_t * e);
 extern lv_obj_t * ui_Slider1;
 extern lv_obj_t * ui_Image2;
+extern void ui_event_Button1(lv_event_t * e);
+extern lv_obj_t * ui_Button1;
+extern lv_obj_t * ui_Image1;
+extern lv_obj_t * ui_datetimeSetLBL;
+extern void ui_event_Button2(lv_event_t * e);
+extern lv_obj_t * ui_Button2;
+extern lv_obj_t * ui_Image6;
+extern lv_obj_t * ui_datetimeSetLBL5;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus
