@@ -30,6 +30,8 @@ extern "C" {
 #include "ui_Screen1.h"
 #include "ui_Screen2.h"
 #include "ui_ScreenSetTImeDate.h"
+#include "ui_Screen3.h"
+#include "ui_ScreenFlash.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -41,18 +43,24 @@ extern lv_obj_t * ui____initial_actions0;
 // IMAGES AND IMAGE SETS
 LV_IMG_DECLARE(ui_img_brightness_png);    // assets/brightness.png
 LV_IMG_DECLARE(ui_img_settings_png);    // assets/settings.png
+LV_IMG_DECLARE(ui_img_1329202414);    // assets/settings (1).png
+LV_IMG_DECLARE(ui_img_batt_png);    // assets/batt.png
+LV_IMG_DECLARE(ui_img_flashlight_png);    // assets/flashlight.png
+LV_IMG_DECLARE(ui_img_armony_png);    // assets/armony.png
 
 // FONTS
+LV_FONT_DECLARE(ui_font_bpm);
 LV_FONT_DECLARE(ui_font_date);
 LV_FONT_DECLARE(ui_font_day);
 LV_FONT_DECLARE(ui_font_Hour);
+LV_FONT_DECLARE(ui_font_HR);
+LV_FONT_DECLARE(ui_font_HR2);
 LV_FONT_DECLARE(ui_font_minute);
 LV_FONT_DECLARE(ui_font_minute2);
+LV_FONT_DECLARE(ui_font_save);
 LV_FONT_DECLARE(ui_font_secs);
 LV_FONT_DECLARE(ui_font_setting);
 LV_FONT_DECLARE(ui_font_settingopt);
-LV_FONT_DECLARE(ui_font_save);
-LV_FONT_DECLARE(ui_font_separator);
 
 // UI INIT
 void ui_init(void);

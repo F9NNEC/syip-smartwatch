@@ -36,6 +36,8 @@ void ui_init(void)
     ui_Screen1_screen_init();
     ui_Screen2_screen_init();
     ui_ScreenSetTImeDate_screen_init();
+    ui_Screen3_screen_init();
+    ui_ScreenFlash_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_Screen1);
 }
@@ -45,4 +47,6 @@ void ui_destroy(void)
     ui_Screen1_screen_destroy();
     ui_Screen2_screen_destroy();
     ui_ScreenSetTImeDate_screen_destroy();
+    ui_Screen3_screen_destroy();
+    ui_ScreenFlash_screen_destroy();
 }

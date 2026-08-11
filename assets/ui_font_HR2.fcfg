@@ -1,0 +1,16 @@
+{
+  "codename": "HR2",
+  "ttf_path": "/assets/Poppins-Bold.otf",
+  "bin_path": "/assets\\ui_font_HR2.bin",
+  "c_path": "/assets\\ui_font_HR2.c",
+  "cfg_path": "/assets\\ui_font_HR2.fcfg",
+  "size": 40,
+  "bpp": 1,
+  "letters": 0,
+  "ranges": [
+    "0x20-0x7f"
+  ],
+  "symbols": "",
+  "customparams": "--no-compress --no-prefilter",
+  "uploaded": false
+}

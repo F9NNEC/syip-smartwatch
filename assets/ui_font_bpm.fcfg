@@ -1,0 +1,16 @@
+{
+  "codename": "bpm",
+  "ttf_path": "/assets/Poppins-Bold.otf",
+  "bin_path": "/assets\\ui_font_bpm.bin",
+  "c_path": "/assets\\ui_font_bpm.c",
+  "cfg_path": "/assets\\ui_font_bpm.fcfg",
+  "size": 200,
+  "bpp": 1,
+  "letters": 0,
+  "ranges": [
+    "0x20-0x7f"
+  ],
+  "symbols": "",
+  "customparams": "--no-compress --no-prefilter",
+  "uploaded": false
+}

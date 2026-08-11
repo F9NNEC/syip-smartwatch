@@ -15,18 +15,29 @@ extern void ui_Screen2_screen_init(void);
 extern void ui_Screen2_screen_destroy(void);
 extern void ui_event_Screen2(lv_event_t * e);
 extern lv_obj_t * ui_Screen2;
-extern lv_obj_t * ui_dayLBL1;
+extern lv_obj_t * ui_settingsLbl;
 extern void ui_event_Slider1(lv_event_t * e);
 extern lv_obj_t * ui_Slider1;
-extern lv_obj_t * ui_Image2;
-extern void ui_event_Button1(lv_event_t * e);
-extern lv_obj_t * ui_Button1;
-extern lv_obj_t * ui_Image1;
+extern lv_obj_t * ui_brightImg;
+extern void ui_event_setTimeDateBtn(lv_event_t * e);
+extern lv_obj_t * ui_setTimeDateBtn;
+extern lv_obj_t * ui_setimg;
 extern lv_obj_t * ui_datetimeSetLBL;
-extern void ui_event_Button2(lv_event_t * e);
-extern lv_obj_t * ui_Button2;
-extern lv_obj_t * ui_Image6;
+extern void ui_event_BleBtn(lv_event_t * e);
+extern lv_obj_t * ui_BleBtn;
+extern lv_obj_t * ui_Bleimg;
 extern lv_obj_t * ui_datetimeSetLBL5;
+extern void ui_event_energySaverBtn(lv_event_t * e);
+extern lv_obj_t * ui_energySaverBtn;
+extern lv_obj_t * ui_datetimeSetLBL1;
+extern lv_obj_t * ui_battimg;
+extern void ui_event_flashlightBtn(lv_event_t * e);
+extern lv_obj_t * ui_flashlightBtn;
+extern lv_obj_t * ui_flashLbl;
+extern lv_obj_t * ui_flashimg;
+extern lv_obj_t * ui_batt;
+extern lv_obj_t * ui_battBar;
+extern lv_obj_t * ui_Panel2;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus

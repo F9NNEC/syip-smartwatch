@@ -14,11 +14,11 @@ extern "C" {
 extern void ui_ScreenSetTImeDate_screen_init(void);
 extern void ui_ScreenSetTImeDate_screen_destroy(void);
 extern lv_obj_t * ui_ScreenSetTImeDate;
-extern void ui_event_Button6(lv_event_t * e);
-extern lv_obj_t * ui_Button6;
+extern void ui_event_cancelBtn(lv_event_t * e);
+extern lv_obj_t * ui_cancelBtn;
 extern lv_obj_t * ui_BackLBL2;
-extern void ui_event_Button7(lv_event_t * e);
-extern lv_obj_t * ui_Button7;
+extern void ui_event_saveBtn(lv_event_t * e);
+extern lv_obj_t * ui_saveBtn;
 extern lv_obj_t * ui_BackLBL1;
 extern lv_obj_t * ui_date;
 extern lv_obj_t * ui_RollerDay;
@@ -26,13 +26,13 @@ extern lv_obj_t * ui_RollerMonth;
 extern lv_obj_t * ui_RollerYear;
 extern lv_obj_t * ui_stripLBL;
 extern lv_obj_t * ui_stripLBL1;
-extern lv_obj_t * ui_date1;
+extern lv_obj_t * ui_time;
 extern lv_obj_t * ui_RollerHour;
 extern lv_obj_t * ui_RollerMin;
 extern lv_obj_t * ui_RollerSec;
 extern lv_obj_t * ui_BackLBL5;
 extern lv_obj_t * ui_BackLBL6;
-extern lv_obj_t * ui_dayLBL3;
+extern lv_obj_t * ui_dateLbl2;
 extern lv_obj_t * ui_dayLBL2;
 // CUSTOM VARIABLES
 
